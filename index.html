@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Objectif Partagé - Al Mourid</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getDatabase, ref, push, onValue, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+        
+        // Configuration Firebase - Vos vraies clés
+        const firebaseConfig = {
+            apiKey: "AIzaSyA6Svn9-kiFRmoaV0-HYjpiVsRA5qWFjm8",
+            authDomain: "almourid-objectif.firebaseapp.com",
+            databaseURL: "https://almourid-objectif-default-rtdb.europe-west1.firebasedatabase.app/",
+            projectId: "almourid-objectif",
+            storageBucket: "almourid-objectif.firebasestorage.app",
+            messagingSenderId: "132526845554",
+            appId: "1:132526845554:web:e86da4c342048f4fb99ceb"
+        };
+        
+        window.firebaseApp = initializeApp(firebaseConfig);
+        window.database = getDatabase(window.firebaseApp);
+        window.firebaseUtils = { ref, push, onValue, set, remove };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-bullseye"></i> Objectif Partagé</h1>
+            <p class="subtitle">Ensemble, atteignons notre objectif ! <span class="sync-status" id="syncStatus">🔗 Connecté</span></p>
+        </header>
+
+        <main class="main-content">
+            <!-- Section Configuration de l'objectif -->
+            <div class="goal-setup card" id="goalSetup">
+                <h2><i class="fas fa-cog"></i> Configurer l'Objectif</h2>
+                <div class="input-group">
+                    <label for="goalAmount">Objectif à atteindre :</label>
+                    <input type="number" id="goalAmount" placeholder="Ex: 70000" min="1">
+                </div>
+                <button class="btn btn-primary" onclick="setGoal()">
+                    <i class="fas fa-play"></i> Démarrer
+                </button>
+            </div>
+
+            <!-- Section Progression -->
+            <div class="progress-section card" id="progressSection" style="display: none;">
+                <div class="goal-info">
+                    <h2><i class="fas fa-flag-checkered"></i> Objectif : <span id="displayGoal">0</span></h2>
+                    <button class="btn btn-secondary btn-small" onclick="resetGoal()">
+                        <i class="fas fa-redo"></i> Nouveau Objectif
+                    </button>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <div class="progress-text">
+                            <span id="currentTotal">0</span> / <span id="goalText">0</span>
+                            (<span id="progressPercent">0</span>%)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <i class="fas fa-users"></i>
+                        <span class="stat-number" id="participantCount">0</span>
+                        <span class="stat-label">Participants</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="stat-number" id="remaining">0</span>
+                        <span class="stat-label">Restant</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-percentage"></i>
+                        <span class="stat-number" id="completionRate">0%</span>
+                        <span class="stat-label">Complété</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Ajout de contribution -->
+            <div class="contribution-section card" id="contributionSection" style="display: none;">
+                <h3><i class="fas fa-plus-circle"></i> Ajouter une Contribution</h3>
+                <div class="contribution-form">
+                    <div class="input-group">
+                        <label for="participantName">Nom du participant :</label>
+                        <input type="text" id="participantName" placeholder="Votre nom">
+                    </div>
+                    <div class="input-group">
+                        <label for="contributionAmount">Montant contribué :</label>
+                        <input type="number" id="contributionAmount" placeholder="Ex: 1500" min="1">
+                    </div>
+                    <button class="btn btn-success" onclick="addContribution()">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section Liste des contributions -->
+            <div class="contributions-list card" id="contributionsList" style="display: none;">
+                <h3><i class="fas fa-list"></i> Contributions</h3>
+                <div class="contributions-container" id="contributionsContainer">
+                    <!-- Les contributions seront ajoutées ici dynamiquement -->
+                </div>
+                <button class="btn btn-danger btn-small" onclick="clearContributions()">
+                    <i class="fas fa-trash"></i> Effacer tout
+                </button>
+            </div>
+        </main>
+
+        <!-- Confetti Container -->
+        <div class="confetti-container" id="confettiContainer"></div>
+
+        <!-- Success Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <h2><i class="fas fa-trophy"></i> Félicitations !</h2>
+                <p>Vous avez atteint votre objectif de <span id="modalGoal">0</span> !</p>
+                <p class="mb-2">Bravo à tous les participants ! 🎉</p>
+                <button class="btn btn-primary" onclick="closeModal()">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
